@@ -104,6 +104,31 @@ account owner's own address. The 5-messages-per-10-minutes guard lives in each f
 Vercel it is best-effort; Resend's own rate limits still apply. `/api/system` has no hosted counterpart
 on purpose — see above.
 
+## Durable agents (camelRun)
+
+`server/lib/camelRun.js` uses the official Anthropic SDK (`@anthropic-ai/sdk`) against camelRun's
+Claude Managed Agents-compatible API (`https://run.camelai.com/anthropic`, beta `managed-agents-2026-04-01`).
+It creates a cloud environment, an agent and a session, sends one message, then tests a follow-up in the
+same session and checks the reply and the terminal outcomes. The tenant key stays on the server and never
+reaches the browser.
+
+Settings come from `.env` (git-ignored) or the deployment environment:
+
+| Variable | Required | Value |
+| --- | --- | --- |
+| `CAMELRUN_API_KEY` | yes | camelRun tenant key (`cr_live_...`) |
+| `CAMELRUN_MODEL` | no | agent model; defaults to `azure/gpt-6-luna` (covered by the starter credit). Set `claude-sonnet-5-5` once the account has balance or a BYOK key |
+| `CAMELRUN_TURN_TIMEOUT_MS` | no | per-turn timeout, default 120000, max 240000 |
+
+Check it end to end with:
+
+```bash
+npm run camelrun:verify
+```
+
+The same check is served by `GET /api/camel-run` (configuration status) and `POST /api/camel-run`
+(runs the session check), both in `scripts/serve.mjs` and on Vercel via `api/camel-run.js`.
+
 ## Automatic daily update (GitHub Actions)
 
 **`.github/workflows/refresh-games-data.yml`** runs every day at **04:30 UTC** (and on demand):
@@ -114,9 +139,13 @@ on purpose — see above.
 4. Rebuilds `data/` + `public/data/`  
 5. **Commits and pushes** to the default branch when the JSON changes → Vercel redeploys if connected to `main`
 
-Enable: repo **Settings → Actions → General → Workflow permissions → Read and write**.
+Enable: repo **Settings → Actions → General → Workflow permissions → Read and write** (required so the bot can push updated JSON to `main`).
 
-Manual run: **Actions → Daily games catalogue refresh → Run workflow**.
+If **branch protection** blocks pushes, allow **github-actions[bot]** to bypass or add a ruleset exception for the `chore(data):*` commit pattern.
+
+Each run **re-fetches FitGirl post sitemaps** in CI (cached `.tmp/urls.json` is cleared) so new repacks are not missed.
+
+Manual run: **Actions → Daily games catalogue refresh → Run workflow** (use this once after merging these workflow fixes to refresh the stale catalogue).
 
 Local same pipeline: `npm run data:refresh:daily` (needs network; ~15–90 min first time).
 

@@ -5,6 +5,7 @@ import { usePcScanPairing } from '../../hooks/usePcScanPairing';
 import { ScanWizard } from './ScanWizard';
 import { ScanFX } from '../vfx/ScanFX';
 import { evaluate } from '../../lib/specs';
+import { useDeviceProfile } from '../../hooks/useDeviceProfile';
 
 type RigApi = ReturnType<typeof useRig>;
 
@@ -18,6 +19,7 @@ interface RigPanelProps {
 }
 
 export function RigPanel({ rig, games, gpuSuggestions, cpuSuggestions, onScan, flash }: RigPanelProps) {
+  const { isMobile } = useDeviceProfile();
   const gpuListId = useId();
   const cpuListId = useId();
   const [dxText, setDxText] = useState('');
@@ -162,6 +164,7 @@ export function RigPanel({ rig, games, gpuSuggestions, cpuSuggestions, onScan, f
         ))}
       </div>
 
+      {!isMobile ? (
       <details className="dxdiag">
         <summary>Get exact CPU, RAM and free disk from a DxDiag report</summary>
         <div className="dxdiag-body">
@@ -195,6 +198,7 @@ export function RigPanel({ rig, games, gpuSuggestions, cpuSuggestions, onScan, f
           </div>
         </div>
       </details>
+      ) : null}
 
       <div className="rig-foot">
         <div className="detected muted" dangerouslySetInnerHTML={{ __html: detectedBits }} />
@@ -206,9 +210,15 @@ export function RigPanel({ rig, games, gpuSuggestions, cpuSuggestions, onScan, f
         ) : null}
       </div>
       <p className="fineprint">
-        Quick scan runs in this tab. For exact CPU, RAM, GPU, and disk space, use <strong>Game Finder PC Scanner</strong>{' '}
-        (pairing code in the scan window) or paste a DxDiag report below. Hardware is only sent to this site when you
-        confirm it in the scanner app.
+        {isMobile
+          ? 'Quick scan uses your browser. Open Game Finder on a Windows PC for the full scanner and pairing.'
+          : (
+            <>
+              Quick scan runs in this tab. For exact CPU, RAM, GPU, and disk space, use{' '}
+              <strong>Game Finder PC Scanner</strong> (pairing code in the scan window) or paste a DxDiag report below.
+              Hardware is only sent when you confirm it in the scanner app.
+            </>
+          )}
       </p>
 
       <ScanWizard

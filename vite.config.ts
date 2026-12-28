@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api/system': 'http://127.0.0.1:5180',
         '/api/contact': 'http://127.0.0.1:5180',
+        '/api/camel-run': 'http://127.0.0.1:5180',
       },
     },
   };

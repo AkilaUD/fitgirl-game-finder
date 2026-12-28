@@ -3,6 +3,7 @@ import type { HardwareReportVolume } from '../../lib/hardwareReport';
 import type { PairingPhase, PairingSession } from '../../hooks/usePcScanPairing';
 import { resolveScannerDownload, SCANNER_DOWNLOAD_FILENAME } from '../../lib/scannerDownload';
 import { recordScannerDownloadClick } from '../../lib/siteStats';
+import { useDeviceProfile } from '../../hooks/useDeviceProfile';
 
 const scannerDownload = resolveScannerDownload();
 
@@ -34,6 +35,8 @@ export function ScanWizard({
   onStartPairing,
   onReset,
 }: ScanWizardProps) {
+  const { isMobile, canUsePcScanner } = useDeviceProfile();
+
   if (!open) return null;
 
   return (
@@ -64,29 +67,40 @@ export function ScanWizard({
           </ul>
         </section>
 
-        <section className="scan-step">
-          <h4>Step 2 — Full hardware (Windows)</h4>
-          <p className="muted scan-step-lede">
-            Download and run <strong>Game Finder PC Scanner</strong>, copy the pairing code below, then use{' '}
-            <strong>Paste & run</strong> in the app to scan and send automatically.
-          </p>
-          <a
-            className="btn primary"
-            href={scannerDownload.href}
-            download={scannerDownload.directDownload ? SCANNER_DOWNLOAD_FILENAME : undefined}
-            onClick={() => recordScannerDownloadClick()}
-            {...(scannerDownload.directDownload
-              ? {}
-              : { target: '_blank', rel: 'noopener noreferrer' })}
-          >
-            Download Game Finder PC Scanner (.exe)
-          </a>
-          <p className="muted scan-smartscreen-note">
-            If Windows SmartScreen appears, choose <strong>More info</strong> → <strong>Run anyway</strong>. The scanner
-            only reads hardware and sends data when you confirm — it does not install anything.
-          </p>
-        </section>
+        {!isMobile && canUsePcScanner ? (
+          <section className="scan-step">
+            <h4>Step 2 — Full hardware (Windows)</h4>
+            <p className="muted scan-step-lede">
+              Download and run <strong>Game Finder PC Scanner</strong>, copy the pairing code below, then use{' '}
+              <strong>Paste & run</strong> in the app to scan and send automatically.
+            </p>
+            <a
+              className="btn primary"
+              href={scannerDownload.href}
+              download={scannerDownload.directDownload ? SCANNER_DOWNLOAD_FILENAME : undefined}
+              onClick={() => recordScannerDownloadClick()}
+              {...(scannerDownload.directDownload
+                ? {}
+                : { target: '_blank', rel: 'noopener noreferrer' })}
+            >
+              Download Game Finder PC Scanner (.exe)
+            </a>
+            <p className="muted scan-smartscreen-note">
+              If Windows SmartScreen appears, choose <strong>More info</strong> → <strong>Run anyway</strong>. The scanner
+              only reads hardware and sends data when you confirm — it does not install anything.
+            </p>
+          </section>
+        ) : (
+          <section className="scan-step scan-step-mobile">
+            <h4>Full hardware scan</h4>
+            <p className="muted scan-step-lede">
+              The Windows scanner and pairing code need a <strong>Windows PC</strong>. On this device, type your GPU, CPU,
+              and RAM above, or open Game Finder on a desktop browser to pair.
+            </p>
+          </section>
+        )}
 
+        {!isMobile && canUsePcScanner ? (
         <section className="scan-step">
           <h4>Step 3 — Pair with this tab</h4>
           {phase === 'waitingDesktop' && session?.pairingCode ? (
@@ -114,6 +128,7 @@ export function ScanWizard({
           )}
           {error ? <p className="dxdiag-status err">{error}</p> : null}
         </section>
+        ) : null}
 
         {volumes.length > 1 ? (
           <section className="scan-step">

@@ -37,7 +37,11 @@ async function get(url, tries = 3) {
 }
 
 async function collectUrls() {
-  if (existsSync(URLS_CACHE)) return JSON.parse(await readFile(URLS_CACHE, 'utf8'));
+  const refresh =
+    process.env.REFRESH_SITEMAP === '1' ||
+    process.env.REFRESH_SITEMAP === 'true' ||
+    process.env.CI === 'true';
+  if (!refresh && existsSync(URLS_CACHE)) return JSON.parse(await readFile(URLS_CACHE, 'utf8'));
   const index = await get(`${BASE}/sitemap.xml`);
   const maps = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => /post-sitemap\d*\.xml$/.test(u));
   console.error('post sitemaps:', maps.length);

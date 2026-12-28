@@ -3,7 +3,7 @@
  * Used locally and in .github/workflows/refresh-games-data.yml
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, existsSync } from 'node:fs';
+import { mkdirSync, existsSync, unlinkSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 
 const STEAMDB_GZ =
@@ -11,6 +11,15 @@ const STEAMDB_GZ =
 const GZ_PATH = '.tmp/steamdb.min.json.gz';
 
 mkdirSync('.tmp', { recursive: true });
+
+// In CI, always re-fetch post sitemaps so new repacks are discovered (cached .tmp/urls.json would otherwise freeze the catalogue).
+if (process.env.CI === 'true' || process.env.REFRESH_SITEMAP === '1') {
+  process.env.REFRESH_SITEMAP = '1';
+  if (existsSync('.tmp/urls.json')) {
+    unlinkSync('.tmp/urls.json');
+    console.error('Cleared .tmp/urls.json — will refresh post sitemaps');
+  }
+}
 
 function run(label, cmd, args, env = {}) {
   console.error(`\n=== ${label} ===`);

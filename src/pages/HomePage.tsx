@@ -10,6 +10,7 @@ import { GameGrid } from '../components/games/GameGrid';
 import { RecoStrip } from '../components/games/RecoStrip';
 import { GameModal } from '../components/games/GameModal';
 import { Footer } from '../components/layout/Footer';
+import { MobileNotice } from '../components/layout/MobileNotice';
 import { useHomeEntrance } from '../hooks/useHomeEntrance';
 
 function defaultFilter(facets: { yearMin: number; yearMax: number; maxSize: number }): FilterState {
@@ -86,6 +87,7 @@ export function HomePage() {
         onScan={onScan}
         scanning={rig.scanning}
       />
+      <MobileNotice />
       <RigPanel
         rig={rig}
         games={games}

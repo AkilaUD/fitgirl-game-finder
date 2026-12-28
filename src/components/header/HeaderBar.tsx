@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { GlitchTitle } from '../vfx/GlitchTitle';
 import { useVfx } from '../../context/VfxContext';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { useDeviceProfile } from '../../hooks/useDeviceProfile';
 
 interface HeaderBarProps {
   query: string;
@@ -13,6 +14,7 @@ interface HeaderBarProps {
 
 export function HeaderBar({ query, onQuery, onScan, scanning }: HeaderBarProps) {
   const { intensity, setIntensity, reducedMotion } = useVfx();
+  const { isMobile } = useDeviceProfile();
 
   return (
     <header className="top">
@@ -56,7 +58,7 @@ export function HeaderBar({ query, onQuery, onScan, scanning }: HeaderBarProps) 
           disabled={scanning}
           whileTap={reducedMotion ? undefined : { scale: 0.97 }}
         >
-          {scanning ? 'Scanning…' : 'Scan my PC'}
+          {scanning ? 'Scanning…' : isMobile ? 'Quick scan' : 'Scan my PC'}
         </motion.button>
       </div>
     </header>

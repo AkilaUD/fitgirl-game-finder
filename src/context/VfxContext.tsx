@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { detectDeviceProfile } from '../lib/deviceProfile';
 
 export type VfxIntensity = 'normal' | 'ultra';
 
@@ -11,7 +12,9 @@ interface VfxContextValue {
 const VfxContext = createContext<VfxContextValue | null>(null);
 
 export function VfxProvider({ children }: { children: ReactNode }) {
-  const [intensity, setIntensity] = useState<VfxIntensity>('ultra');
+  const [intensity, setIntensity] = useState<VfxIntensity>(() =>
+    detectDeviceProfile().isMobile ? 'normal' : 'ultra',
+  );
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {

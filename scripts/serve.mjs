@@ -7,6 +7,7 @@ import { extname, join, normalize } from 'node:path';
 import { execFile } from 'node:child_process';
 import { cpus, totalmem, freemem, platform, release, arch } from 'node:os';
 import { dispatchPcScan } from './pcScanServe.mjs';
+import camelRunHandler from '../server/handlers/camelRun.js';
 
 const root = process.cwd();
 const port = Number(process.env.PORT) || 5180;
@@ -199,6 +200,15 @@ createServer(async (req, res) => {
   if (await dispatchPcScan(req, res, url)) return;
   res.writeHead(404, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: 'Not found' }));
   return;
+  }
+
+  if (url === '/api/camel-run') {
+    try {
+      await camelRunHandler(req, res);
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: e.message }));
+    }
+    return;
   }
 
   if (url === '/api/system') {

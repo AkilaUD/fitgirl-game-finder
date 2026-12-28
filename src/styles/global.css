@@ -494,9 +494,25 @@ code{background:#08060C;border:1px solid rgba(125,249,255,.24);border-radius:3px
   .rig-grid{grid-template-columns:1fr 1fr}
   .brand p{display:none}
 }
+.mobile-notice{
+  margin:0 clamp(16px,4vw,40px) 12px;
+  padding:12px 14px 12px 16px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:3px solid var(--pink);
+  border-radius:var(--radius);
+  font-size:12.5px;line-height:1.55;color:var(--muted);
+}
+.mobile-notice-dismiss{height:32px;padding:0 12px;font-size:10px}
+
+html.is-mobile .intensity-toggle{display:none}
+html.is-mobile .scan-wizard-card{max-height:min(88vh,640px);overflow:auto}
+
 @media (max-width:640px){
   .top{flex-wrap:wrap;gap:12px}
   .top-actions{max-width:none;width:100%}
+  .theme-toggle{flex:1 1 auto}
   .rig-grid{grid-template-columns:1fr}
   .grid{grid-template-columns:1fr}
   .req-cols,.m-stats{grid-template-columns:1fr}
