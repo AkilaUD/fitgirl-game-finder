@@ -4,6 +4,11 @@ on:
   schedule:
     # 04:30 UTC ≈ 10:00 Sri Lanka — adjust as needed
     - cron: '30 4 * * *'
+  # Bump `.data-refresh-trigger` on main to run without GitHub CLI (workflow_dispatch).
+  push:
+    branches: [main]
+    paths:
+      - .data-refresh-trigger
   workflow_dispatch:
     inputs:
       steam_limit:

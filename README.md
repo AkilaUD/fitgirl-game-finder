@@ -145,7 +145,7 @@ If **branch protection** blocks pushes, allow **github-actions[bot]** to bypass 
 
 Each run **re-fetches FitGirl post sitemaps** in CI (cached `.tmp/urls.json` is cleared) so new repacks are not missed.
 
-Manual run: **Actions → Daily games catalogue refresh → Run workflow** (use this once after merging these workflow fixes to refresh the stale catalogue).
+Manual run: **Actions → Daily games catalogue refresh → Run workflow**, or bump `.data-refresh-trigger` and push to `main` (no `gh` CLI needed).
 
 Local same pipeline: `npm run data:refresh:daily` (needs network; ~15–90 min first time).
 
